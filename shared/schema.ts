@@ -88,8 +88,7 @@ export const votesRelations = relations(votes, ({ one }) => ({
   }),
 }));
 
-// Keep these schemas on Zod v3 because the client form resolver uses it. API
-// handlers apply stricter, request-specific validation in server/middleware.
+// Shared insert schemas; API handlers apply stricter request-specific validation in server/middleware.
 const optionalGithubId = z.string().trim().min(1).max(64).nullable().optional();
 
 export const insertPersonaSchema = z.object({

@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response, RequestHandler } from "express";
 import { GraphQLError } from "graphql";
-import { z, type ZodTypeAny } from "zod";
+import { z, type ZodType } from "zod";
 
 const nonEmptyText = (max: number) => z.string().trim().min(1).max(max);
 
@@ -26,7 +26,7 @@ export const createDebateRequestSchema = z.object({
 }).strict().superRefine((input, ctx) => {
   if (input.personaAName.toLocaleLowerCase() === input.personaBName.toLocaleLowerCase()) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: "custom",
       path: ["personaBName"],
       message: "Debaters must have distinct names",
     });
@@ -46,7 +46,7 @@ export const voteRequestSchema = z.object({
 
 export const graphQLRequestSchema = z.object({
   query: nonEmptyText(12_000),
-  variables: z.record(z.unknown()).optional(),
+  variables: z.record(z.string(), z.unknown()).optional(),
   operationName: z.string().trim().max(128).nullable().optional(),
 }).strict();
 
@@ -56,13 +56,13 @@ export const webSocketMessageSchema = z.object({
 }).strict();
 
 type ValidationTargets = {
-  body?: ZodTypeAny;
-  params?: ZodTypeAny;
-  query?: ZodTypeAny;
+  body?: ZodType;
+  params?: ZodType;
+  query?: ZodType;
 };
 
 function validationDetails(error: z.ZodError): Array<{ field: string; message: string }> {
-  return error.errors.map((issue) => ({
+  return error.issues.map((issue) => ({
     field: issue.path.join(".") || "request",
     message: issue.message,
   }));
@@ -70,7 +70,7 @@ function validationDetails(error: z.ZodError): Array<{ field: string; message: s
 
 export function validate(targets: ValidationTargets): RequestHandler {
   return (req: Request, res: Response, next: NextFunction) => {
-    for (const [target, schema] of Object.entries(targets) as Array<[keyof ValidationTargets, ZodTypeAny | undefined]>) {
+    for (const [target, schema] of Object.entries(targets) as Array<[keyof ValidationTargets, ZodType | undefined]>) {
       if (!schema) continue;
       const parsed = schema.safeParse(req[target]);
       if (!parsed.success) {
@@ -87,7 +87,7 @@ export function validate(targets: ValidationTargets): RequestHandler {
   };
 }
 
-export function parseGraphQLInput<TSchema extends ZodTypeAny>(schema: TSchema, input: unknown): z.infer<TSchema> {
+export function parseGraphQLInput<TSchema extends ZodType>(schema: TSchema, input: unknown): z.infer<TSchema> {
   const parsed = schema.safeParse(input);
   if (parsed.success) return parsed.data;
 

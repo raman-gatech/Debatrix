@@ -3,7 +3,7 @@ import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentation
 import { trace, SpanStatusCode, Span } from "@opentelemetry/api";
 import { createLogger } from "./logger";
 
-const SERVICE_NAME = "agora-sim";
+const SERVICE_NAME = "debatrix";
 const logger = createLogger("telemetry");
 
 let sdk: NodeSDK | null = null;

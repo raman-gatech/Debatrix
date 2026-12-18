@@ -1,6 +1,13 @@
-# Debatrix - AI Debate Platform
+# Debatrix — Full-Stack AI Debate Platform
 
-A modern, full-stack AI-powered debate platform where AI personas engage in structured, turn-based debates on any topic. Watch real-time argumentation, vote on the most compelling points, and explore the future of AI-driven discourse.
+[![Debatrix CI](https://github.com/raman-gatech/Debatrix/actions/workflows/debatrix-ci.yml/badge.svg)](https://github.com/raman-gatech/Debatrix/actions/workflows/debatrix-ci.yml)
+[![CodeQL](https://github.com/raman-gatech/Debatrix/actions/workflows/codeql.yml/badge.svg)](https://github.com/raman-gatech/Debatrix/actions/workflows/codeql.yml)
+[![Live Showcase](https://img.shields.io/badge/Live_Showcase-GitHub_Pages-2563eb)](https://raman-gatech.github.io/Debatrix/)
+
+A full-stack TypeScript platform where configurable AI personas conduct structured, turn-based debates with real-time WebSocket streaming, REST + GraphQL APIs, durable BullMQ job orchestration, PostgreSQL persistence, Redis caching, and OpenTelemetry tracing.
+
+- **Interactive Showcase & Architecture:** [raman-gatech.github.io/Debatrix](https://raman-gatech.github.io/Debatrix/)
+- **Production Runbook:** [`docs/production-runbook.md`](docs/production-runbook.md)
 
 ## Production posture
 

@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Debatrix — Full-Stack AI Debate Platform</title>
+  <meta name="description" content="Full-stack TypeScript AI debate platform built with React, Express, Apollo GraphQL, WebSockets, PostgreSQL, Redis/BullMQ, and OpenTelemetry." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="#top">Debatrix</a>
+      <nav aria-label="Primary">
+        <a href="#demo">Interactive Demo</a>
+        <a href="#architecture">Architecture</a>
+        <a href="#api">API Surface</a>
+        <a href="https://github.com/raman-gatech/Debatrix" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container">
+        <p class="eyebrow">Full-Stack TypeScript · Distributed Orchestration · Real-Time Streaming</p>
+        <h1>Debatrix — AI Debate Platform</h1>
+        <p class="lead">
+          A production-hardened full-stack platform where configurable AI personas conduct structured,
+          multi-round debates over WebSockets, backed by durable BullMQ jobs, PostgreSQL advisory-locked
+          migrations, Redis caching &amp; rate limiting, REST + Apollo GraphQL APIs, and OpenTelemetry tracing.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#demo">Try Interactive Playback</a>
+          <a class="btn btn-secondary" href="https://github.com/raman-gatech/Debatrix" target="_blank" rel="noopener">View Source on GitHub</a>
+          <a class="btn btn-secondary" href="https://github.com/raman-gatech/Debatrix/blob/main/docs/production-runbook.md" target="_blank" rel="noopener">Production Runbook</a>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card">
+            <span class="metric-val">90 / 90</span>
+            <span class="metric-label">Vitest unit &amp; integration tests</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-val">REST + GQL + WS</span>
+            <span class="metric-label">Express, Apollo Server 5 &amp; ws streaming</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-val">BullMQ + Redis</span>
+            <span class="metric-label">Idempotent turn jobs &amp; recoverable retries</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-val">CI Container Smoke</span>
+            <span class="metric-label">Live Postgres 16 + Redis 7 <code>/readyz</code> gate</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Interactive Debate Room Preview</h2>
+            <p class="muted">
+              Client-side simulation of the Debatrix turn engine, live voting, AI verdict synthesis,
+              and BullMQ/WebSocket event stream (zero backend keys required).
+            </p>
+          </div>
+          <div class="topic-picker">
+            <label for="topic-select">Scenario</label>
+            <select id="topic-select"></select>
+          </div>
+        </div>
+
+        <div class="demo-layout">
+          <div class="panel debate-panel">
+            <div class="panel-header">
+              <div>
+                <span class="status-pill" id="debate-status">READY</span>
+                <h3 id="debate-topic"></h3>
+              </div>
+              <div class="controls">
+                <button type="button" class="btn btn-sm btn-primary" id="btn-play">Play</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-step">Next Turn</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-judge">Skip to Verdict</button>
+                <button type="button" class="btn btn-sm btn-secondary" id="btn-reset">Reset</button>
+              </div>
+            </div>
+
+            <div class="personas-bar" id="personas-bar"></div>
+            <div class="feed" id="argument-feed" aria-live="polite"></div>
+            <div class="verdict-box hidden" id="verdict-box"></div>
+          </div>
+
+          <aside class="panel telemetry-panel">
+            <div class="panel-header">
+              <h3>Live Event &amp; Queue Stream</h3>
+              <span class="mono-tag">ws://.../ws</span>
+            </div>
+            <div class="vote-summary" id="vote-summary"></div>
+            <h4 class="subhead">BullMQ &amp; WebSocket Events</h4>
+            <ul class="event-log" id="event-log"></ul>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="section section-alt">
+      <div class="container">
+        <h2>Architecture &amp; Production Posture</h2>
+        <p class="muted">
+          Designed with strict startup invariants, clean separation between HTTP/GraphQL/WebSocket boundaries
+          and durable background orchestration, and full containerized verification in CI.
+        </p>
+
+        <div class="arch-diagram" role="img" aria-label="Debatrix system architecture diagram">
+          <div class="arch-row">
+            <div class="arch-box">
+              <strong>React 18 + Vite + Tailwind</strong>
+              <span>Debate Room, Persona CRUD, Analytics &amp; Live WS Client</span>
+            </div>
+          </div>
+          <div class="arch-arrow">HTTP / GraphQL / WebSocket</div>
+          <div class="arch-row arch-row-3">
+            <div class="arch-box">
+              <strong>Express REST API</strong>
+              <span>GitHub OAuth, Zod validation, rate limiting, <code>/healthz</code> &amp; <code>/readyz</code></span>
+            </div>
+            <div class="arch-box">
+              <strong>Apollo GraphQL 5</strong>
+              <span>Typed queries &amp; authenticated mutations at <code>/graphql</code></span>
+            </div>
+            <div class="arch-box">
+              <strong>WebSocket Hub</strong>
+              <span>Real-time turn broadcast, vote updates &amp; verdict push</span>
+            </div>
+          </div>
+          <div class="arch-arrow">Durable Queue · Transactional Storage · Telemetry</div>
+          <div class="arch-row arch-row-4">
+            <div class="arch-box">
+              <strong>PostgreSQL 16 + Drizzle</strong>
+              <span>Advisory-locked migrations (<code>schema_migrations</code>)</span>
+            </div>
+            <div class="arch-box">
+              <strong>Redis 7 + BullMQ</strong>
+              <span>Idempotent turn jobs, exponential retries, cache invalidation</span>
+            </div>
+            <div class="arch-box">
+              <strong>OpenAI Orchestrator</strong>
+              <span>Multi-round persona prompts &amp; structured judge synthesis</span>
+            </div>
+            <div class="arch-box">
+              <strong>Pino + OpenTelemetry</strong>
+              <span>Structured JSON logs &amp; OTLP trace export</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <article class="info-card">
+            <h3>Fail-Fast Production Boot</h3>
+            <p>
+              In production, startup validates <code>DATABASE_URL</code>, <code>REDIS_URL</code>,
+              <code>SESSION_SECRET</code> (&ge;32 chars), HTTPS <code>APP_ORIGIN</code>, GitHub OAuth,
+              and <code>OPENAI_API_KEY</code>. Development in-memory fallbacks are hard-disabled in production.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Recoverable Job Orchestration</h3>
+            <p>
+              Each debate turn is enqueued as a deterministic, Redis-safe BullMQ job ID. When provider calls
+              exhaust retries, the debate transitions to a recoverable <code>error</code> state with owner-only
+              resume instead of hanging indefinitely.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>Advisory-Locked Migrations</h3>
+            <p>
+              Ordered SQL migrations in <code>migrations/</code> execute transactionally under a PostgreSQL
+              advisory lock before container startup, preventing concurrent rollout races across replicas.
+            </p>
+          </article>
+          <article class="info-card">
+            <h3>End-to-End CI Verification</h3>
+            <p>
+              Every push runs <code>tsc</code>, 90 Vitest unit &amp; HTTP-boundary tests, production bundle build,
+              <code>npm audit --omit=dev</code>, Docker image build, and live Postgres/Redis readiness + GraphQL smoke checks.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="api" class="section">
+      <div class="container">
+        <h2>API Surface &amp; Local Quickstart</h2>
+        <div class="tabs" role="tablist" aria-label="API examples">
+          <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="rest">REST Endpoints</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="graphql">GraphQL</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="ws">WebSocket Events</button>
+          <button type="button" class="tab" role="tab" aria-selected="false" data-tab="docker">Run Locally</button>
+        </div>
+
+        <div class="tab-panel" id="tab-rest">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Method</th>
+                  <th>Endpoint</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>GET</code></td><td><code>/healthz</code> &amp; <code>/readyz</code></td><td>Liveness and PostgreSQL/Redis readiness probes</td></tr>
+                <tr><td><code>GET</code></td><td><code>/api/debates?status=all</code></td><td>List and filter debates by status, persona, or topic</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/debates</code></td><td>Create debate &amp; enqueue initial BullMQ turn job (auth required)</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/debates/:id/pause|resume|judge</code></td><td>Owner-authorized lifecycle controls and error recovery</td></tr>
+                <tr><td><code>POST</code></td><td><code>/api/arguments/:id/vote</code></td><td>Cast upvote with rate limiting and cache invalidation</td></tr>
+                <tr><td><code>GET/POST</code></td><td><code>/api/personas</code></td><td>Persona CRUD with win-rate and argument statistics</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="tab-panel hidden" id="tab-graphql">
+<pre><code>query ActiveDebates {
+  debates(status: "active") {
+    id
+    topic
+    status
+    currentRound
+    arguments {
+      id
+      round
+      content
+      votes
+      persona { name stance }
+    }
+  }
+}</code></pre>
+        </div>
+
+        <div class="tab-panel hidden" id="tab-ws">
+<pre><code>// Subscribe to live debate room updates
+{ "type": "subscribe", "debateId": "deb_42" }
+
+// Broadcasted server events
+{ "type": "argument_added", "debateId": "deb_42", "round": 2, "persona": "Systems Pragmatist" }
+{ "type": "vote_updated",   "debateId": "deb_42", "argumentId": "arg_9", "votes": 14 }
+{ "type": "debate_judged",  "debateId": "deb_42", "winner": "Systems Pragmatist" }
+{ "type": "debate_error",   "debateId": "deb_42", "recoverable": true }</code></pre>
+        </div>
+
+        <div class="tab-panel hidden" id="tab-docker">
+<pre><code># 1. Start PostgreSQL 16 and Redis 7
+docker run -d --name debatrix-postgres -e POSTGRES_DB=debatrix \
+  -e POSTGRES_USER=debatrix -e POSTGRES_PASSWORD=debatrix -p 5432:5432 postgres:16-alpine
+docker run -d --name debatrix-redis -p 6379:6379 redis:7-alpine
+
+# 2. Configure env, migrate, and launch
+cp .env.example .env
+npm ci
+npm run db:migrate
+npm run dev</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Debatrix · MIT License · Ramanathan Swaminathan</span>
+      <a href="https://github.com/raman-gatech/Debatrix" target="_blank" rel="noopener">github.com/raman-gatech/Debatrix</a>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
